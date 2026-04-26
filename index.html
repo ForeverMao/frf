@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>战争进化史：双线进化版</title>
+  <style>
+    :root {
+      --bg: #0d1a22;
+      --panel: rgba(11, 23, 31, 0.9);
+      --panel-border: rgba(122, 178, 157, 0.25);
+      --accent: #8fe0b8;
+      --accent-2: #ffcf72;
+      --danger: #ff866f;
+      --text: #eefcf5;
+      --muted: #9eb8ac;
+      --shadow: 0 18px 38px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(104, 190, 146, 0.18), transparent 28%),
+        radial-gradient(circle at top right, rgba(255, 175, 106, 0.15), transparent 24%),
+        linear-gradient(180deg, #10222c 0%, #09131a 48%, #060c11 100%);
+    }
+
+    .shell {
+      width: min(1320px, calc(100% - 24px));
+      margin: 16px auto 24px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .panel,
+    .hero,
+    .hud,
+    .arena {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero {
+      padding: 22px 24px;
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.05;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      max-width: 780px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .brief {
+      min-width: 320px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(143, 224, 184, 0.13), rgba(143, 224, 184, 0.03));
+      border: 1px solid rgba(143, 224, 184, 0.22);
+    }
+
+    .brief strong {
+      color: var(--accent-2);
+    }
+
+    .brief p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .hud {
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      min-width: 150px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .stat label {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stat strong {
+      font-size: 22px;
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--muted);
+    }
+
+    .hud-right label {
+      font-size: 13px;
+    }
+
+    select {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 9px 12px;
+      font: inherit;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+      outline: none;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font: inherit;
+      font-weight: 700;
+      color: #092114;
+      background: linear-gradient(180deg, #a5f7ca, #5cdc9e);
+      cursor: pointer;
+      transition: transform 140ms ease, opacity 140ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .secondary {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .arena {
+      padding: 12px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 18px;
+      background:
+        linear-gradient(180deg, rgba(89, 146, 175, 0.38), rgba(79, 122, 93, 0.16) 38%, rgba(47, 59, 33, 0.08) 38%, rgba(17, 27, 18, 0.38) 100%),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 120px),
+        #13232c;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .arena-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding: 0 8px 2px;
+      color: var(--muted);
+    }
+
+    .arena-strip strong {
+      color: var(--text);
+    }
+
+    .layout {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: minmax(0, 2.1fr) minmax(320px, 1fr);
+    }
+
+    .panel {
+      padding: 18px;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+
+    .panel p,
+    .panel li {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .line-block + .line-block {
+      margin-top: 16px;
+    }
+
+    .line-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .line-head h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .line-tag {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--accent-2);
+      background: rgba(255, 207, 114, 0.09);
+      border: 1px solid rgba(255, 207, 114, 0.18);
+    }
+
+    .unit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      border-radius: 18px;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+      min-height: 214px;
+    }
+
+    .card.locked {
+      opacity: 0.58;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .card-head h4 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.05;
+    }
+
+    .era-name {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .stock {
+      margin-top: 6px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.85);
+      text-align: right;
+    }
+
+    .desc {
+      margin: 6px 0 8px;
+      min-height: 32px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.74);
+    }
+
+    .mini {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .mini span {
+      padding: 7px 9px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    .hint {
+      margin: 6px 0;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.78);
+      min-height: 28px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .actions button {
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      font-size: 18px;
+      padding: 0;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+    }
+
+    .icon-btn {
+      position: relative;
+    }
+
+    .icon-btn::after {
+      content: attr(data-shortcut);
+      position: absolute;
+      right: 7px;
+      bottom: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(9, 33, 20, 0.75);
+    }
+
+    .icon-btn.secondary::after {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .icon-btn:disabled::after {
+      opacity: 0.55;
+    }
+
+    .tip-list {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .log {
+      display: grid;
+      gap: 8px;
+      max-height: 320px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .log-item {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .legend span {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .shell {
+        width: min(100%, calc(100% - 14px));
+        margin-top: 10px;
+      }
+
+      .hero,
+      .hud,
+      .arena,
+      .panel {
+        border-radius: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">打开即玩单文件原型</p>
+        <h1>战争进化史：双线进化版</h1>
+        <p class="subtitle">
+          从原始部落一路打到未来军团。你有两条进化线：战士线和射手线。基础兵花资源制造，3 个基础兵合成 1 个精英兵，3 个精英兵再合成下一个时代的基础兵，并同时解锁这个时代的制造。
+        </p>
+      </div>
+      <div class="brief">
+        <strong>当前规则</strong>
+        <p>资源点会缓慢增长，击杀敌人会额外给你资源。</p>
+        <p>只有基础兵能直接制造，精英兵只能靠三合一进化。</p>
+        <p>敌军会按时间推进时代，你需要比它更快成型。</p>
+      </div>
+    </section>
+
+    <section class="hud">
+      <div class="stats">
+        <div class="stat">
+          <label>资源点</label>
+          <strong id="resourceStat">0</strong>
+        </div>
+        <div class="stat">
+          <label>资源产出</label>
+          <strong id="incomeStat">0/s</strong>
+        </div>
+        <div class="stat">
+          <label>玩家基地</label>
+          <strong id="playerBaseStat">0</strong>
+        </div>
+        <div class="stat">
+          <label>敌方基地</label>
+          <strong id="enemyBaseStat">0</strong>
+        </div>
+        <div class="stat">
+          <label>场上兵力</label>
+          <strong id="fieldStat">0 / 14</strong>
+        </div>
+      </div>
+      <div class="hud-right">
+        <span>快捷键：`1 2` 生产原始兵，`Q W` 出战原始兵</span>
+        <label for="difficultySelect">难度</label>
+        <select id="difficultySelect">
+          <option value="story" selected>超休闲</option>
+          <option value="easy">休闲</option>
+          <option value="normal">标准</option>
+          <option value="hard">困难</option>
+        </select>
+        <button id="restartBtn">重新开始</button>
+      </div>
+    </section>
+
+    <section class="arena">
+      <canvas id="battlefield" width="1160" height="430"></canvas>
+      <div class="arena-strip">
+        <span>敌军时代：<strong id="enemyEraText">原始部落</strong></span>
+        <span>下次进化：<strong id="nextEraText">40s</strong></span>
+        <span>时间：<strong id="timeText">00:00</strong></span>
+        <span>状态：<strong id="statusText">准备出战</strong></span>
+      </div>
+    </section>
+
+    <div class="layout">
+      <section class="panel">
+        <h2>进化兵种</h2>
+
+        <div class="line-block">
+          <div class="line-head">
+            <h3>战士线</h3>
+            <span class="line-tag">近战压线</span>
+          </div>
+          <div id="warriorGrid" class="unit-grid"></div>
+        </div>
+
+        <div class="line-block">
+          <div class="line-head">
+            <h3>射手线</h3>
+            <span class="line-tag">后排压制</span>
+          </div>
+          <div id="archerGrid" class="unit-grid"></div>
+        </div>
+
+        <div class="legend">
+          <span>基础兵：消耗资源制造，库存可直接出战</span>
+          <span>3 个基础兵 = 1 个同时代精英兵</span>
+          <span>3 个精英兵 = 下时代基础兵，并解锁制造</span>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <h2>玩法说明</h2>
+        <ul class="tip-list">
+          <li>先靠原始战士和原始射手建立前线，击杀敌人赚更多资源。</li>
+          <li>基础兵只负责“制造”和“合成精英”，精英兵只负责“出战”和“合成下一时代”。</li>
+          <li>你可以先走战士线，也可以先走射手线，两条线独立解锁。</li>
+          <li>敌军每 40 秒进化一次，后期会开始刷出更强的精英单位。</li>
+          <li>如果场上满编，先等前排战损再继续压兵。</li>
+        </ul>
+
+        <h2 style="margin-top: 18px;">战斗记录</h2>
+        <div id="eventLog" class="log"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("battlefield");
+    const ctx = canvas.getContext("2d");
+
+    const refs = {
+      resourceStat: document.getElementById("resourceStat"),
+      incomeStat: document.getElementById("incomeStat"),
+      playerBaseStat: document.getElementById("playerBaseStat"),
+      enemyBaseStat: document.getElementById("enemyBaseStat"),
+      fieldStat: document.getElementById("fieldStat"),
+      enemyEraText: document.getElementById("enemyEraText"),
+      nextEraText: document.getElementById("nextEraText"),
+      timeText: document.getElementById("timeText"),
+      statusText: document.getElementById("statusText"),
+      eventLog: document.getElementById("eventLog"),
+      warriorGrid: document.getElementById("warriorGrid"),
+      archerGrid: document.getElementById("archerGrid"),
+      difficultySelect: document.getElementById("difficultySelect"),
+      restartBtn: document.getElementById("restartBtn")
+    };
+
+    const eras = [
+      { id: "tribe", name: "原始部落", color: "#7ae7b3", warriorCost: 30, archerCost: 36 },
+      { id: "bronze", name: "青铜城邦", color: "#ffc26c", warriorCost: 52, archerCost: 58 },
+      { id: "kingdom", name: "中世纪王国", color: "#8cc4ff", warriorCost: 78, archerCost: 84 },
+      { id: "industry", name: "工业军团", color: "#f28a74", warriorCost: 112, archerCost: 118 },
+      { id: "future", name: "未来军团", color: "#c3abff", warriorCost: 156, archerCost: 164 }
+    ];
+
+    const unitTypes = [
+      { key: "warrior", name: "战士", role: "近战", hotkeyMake: "1", hotkeyDeploy: "Q" },
+      { key: "archer", name: "射手", role: "远程", hotkeyMake: "2", hotkeyDeploy: "W" }
+    ];
+
+    const BASE_X_PLAYER = 76;
+    const BASE_X_ENEMY = 1084;
+    const GROUND_Y = 326;
+    const MAX_PLAYER_FIELD = 14;
+    const LOG_LIMIT = 10;
+    const DEFAULT_STATUS = "准备出战";
+    const DIFFICULTIES = {
+      story: {
+        label: "超休闲",
+        startResources: 340,
+        baseIncome: 15,
+        unlockIncomeBonus: 1.15,
+        playerBaseHp: 1700,
+        enemyBaseHp: 860,
+        enemyEraTime: 78,
+        enemySpawnBase: 4.6,
+        enemySpawnMin: 2.35,
+        enemySpawnEraPenalty: 0.08,
+        enemySpawnTimePenalty: 280,
+        enemyEliteDelay: 999,
+        enemyFieldCap: 8,
+        rewardMultiplier: 1.35
+      },
+      easy: {
+        label: "休闲",
+        startResources: 280,
+        baseIncome: 12.5,
+        unlockIncomeBonus: 0.95,
+        playerBaseHp: 1450,
+        enemyBaseHp: 980,
+        enemyEraTime: 62,
+        enemySpawnBase: 3.7,
+        enemySpawnMin: 1.75,
+        enemySpawnEraPenalty: 0.1,
+        enemySpawnTimePenalty: 220,
+        enemyEliteDelay: 44,
+        enemyFieldCap: 10,
+        rewardMultiplier: 1.18
+      },
+      normal: {
+        label: "标准",
+        startResources: 180,
+        baseIncome: 9,
+        unlockIncomeBonus: 0.6,
+        playerBaseHp: 1180,
+        enemyBaseHp: 1080,
+        enemyEraTime: 42,
+        enemySpawnBase: 2.45,
+        enemySpawnMin: 1.02,
+        enemySpawnEraPenalty: 0.16,
+        enemySpawnTimePenalty: 155,
+        enemyEliteDelay: 18,
+        enemyFieldCap: 14,
+        rewardMultiplier: 1
+      },
+      hard: {
+        label: "困难",
+        startResources: 150,
+        baseIncome: 8,
+        unlockIncomeBonus: 0.5,
+        playerBaseHp: 1050,
+        enemyBaseHp: 1120,
+        enemyEraTime: 34,
+        enemySpawnBase: 2.0,
+        enemySpawnMin: 0.82,
+        enemySpawnEraPenalty: 0.2,
+        enemySpawnTimePenalty: 130,
+        enemyEliteDelay: 12,
+        enemyFieldCap: 15,
+        rewardMultiplier: 0.92
+      }
+    };
+
+    const definitions = buildDefinitions();
+    const definitionMap = Object.fromEntries(definitions.map((unit) => [unit.id, unit]));
+    const baseIds = definitions.filter((unit) => unit.rank === "base").map((unit) => unit.id);
+    const warriorDefinitions = definitions.filter((unit) => unit.type === "warrior");
+    const archerDefinitions = definitions.filter((unit) => unit.type === "archer");
+    const ACTION_ICONS = {
+      make: "⚒",
+      deploy: "▶",
+      merge: "✦"
+    };
+
+    let currentDifficulty = "story";
+    let cardDom = {};
+    let state = createInitialState();
+    let animationId = 0;
+    let lastFrame = 0;
+    let unitSeq = 1;
+    let projectileSeq = 1;
+
+    function buildDefinitions() {
+      const output = [];
+
+      unitTypes.forEach((typeConfig) => {
+        eras.forEach((era, eraIndex) => {
+          const scale = 1 + eraIndex * 0.42;
+          const isWarrior = typeConfig.key === "warrior";
+          const baseId = `${typeConfig.key}_${eraIndex + 1}_base`;
+          const eliteId = `${typeConfig.key}_${eraIndex + 1}_elite`;
+          const makeCost = isWarrior ? era.warriorCost : era.archerCost;
+
+          const baseUnit = {
+            id: baseId,
+            eraIndex,
+            eraName: era.name,
+            eraColor: era.color,
+            type: typeConfig.key,
+            typeName: typeConfig.name,
+            role: typeConfig.role,
+            hotkeyMake: eraIndex === 0 ? typeConfig.hotkeyMake : "",
+            hotkeyDeploy: eraIndex === 0 ? typeConfig.hotkeyDeploy : "",
+            rank: "base",
+            rankName: "基础兵",
+            name: `${era.name}${typeConfig.name}`,
+            description: isWarrior
+              ? "前排近战单位，负责顶线、拆塔和给精英合成打底。"
+              : "后排远程单位，安全输出稳定，适合在前排后面持续压血。",
+            makeCost,
+            hp: Math.round((isWarrior ? 90 : 58) * scale),
+            attack: Math.round((isWarrior ? 12 : 15) * scale),
+            speed: isWarrior ? Math.round(34 + eraIndex * 3) : Math.round(28 + eraIndex * 2),
+            range: isWarrior ? 28 : Math.round(140 + eraIndex * 18),
+            cooldown: isWarrior ? Math.max(0.54, 0.9 - eraIndex * 0.04) : Math.max(0.7, 1.08 - eraIndex * 0.04),
+            deployCooldown: isWarrior ? Math.max(0.55, 1.05 - eraIndex * 0.05) : Math.max(0.7, 1.2 - eraIndex * 0.05),
+            size: isWarrior ? 18 + eraIndex * 2 : 16 + eraIndex * 2,
+            ranged: !isWarrior,
+            projectileSpeed: !isWarrior ? 280 + eraIndex * 16 : 0,
+            reward: Math.round(makeCost * 0.72),
+            mergeTargetId: eliteId,
+            unlockRequirement: eraIndex === 0 ? "开局已解锁" : `需要 3 个 ${eras[eraIndex - 1].name}${typeConfig.name}精英`
+          };
+
+          const eliteUnit = {
+            id: eliteId,
+            eraIndex,
+            eraName: era.name,
+            eraColor: era.color,
+            type: typeConfig.key,
+            typeName: typeConfig.name,
+            role: typeConfig.role,
+            hotkeyMake: "",
+            hotkeyDeploy: "",
+            rank: "elite",
+            rankName: "精英兵",
+            name: `${era.name}${typeConfig.name}精英`,
+            description: isWarrior
+              ? "高血高攻的推进单位，3 个可进化到下一时代基础战士。"
+              : "高伤后排单位，3 个可进化到下一时代基础射手。",
+            makeCost: 0,
+            hp: Math.round(baseUnit.hp * 1.65),
+            attack: Math.round(baseUnit.attack * 1.6),
+            speed: Math.max(24, baseUnit.speed - 2),
+            range: isWarrior ? 34 : baseUnit.range + 24,
+            cooldown: Math.max(0.44, baseUnit.cooldown * 0.88),
+            deployCooldown: Math.max(0.55, baseUnit.deployCooldown * 0.92),
+            size: baseUnit.size + 2,
+            ranged: !isWarrior,
+            projectileSpeed: !isWarrior ? baseUnit.projectileSpeed + 20 : 0,
+            reward: Math.round(baseUnit.reward * 1.7),
+            mergeTargetId: eraIndex < eras.length - 1 ? `${typeConfig.key}_${eraIndex + 2}_base` : null,
+            unlockRequirement: `由 3 个 ${baseUnit.name} 合成`
+          };
+
+          output.push(baseUnit, eliteUnit);
+        });
+      });
+
+      return output;
+    }
+
+    function createInitialState() {
+      const difficulty = getDifficulty();
+      const stock = {};
+      const manufactureUnlocked = {};
+      const deployCooldowns = {};
+
+      definitions.forEach((unit) => {
+        stock[unit.id] = 0;
+        deployCooldowns[unit.id] = 0;
+        if (unit.rank === "base") {
+          manufactureUnlocked[unit.id] = unit.eraIndex === 0;
+        }
+      });
+
+      return {
+        running: true,
+        winner: null,
+        time: 0,
+        resources: difficulty.startResources,
+        income: difficulty.baseIncome,
+        playerBaseHp: difficulty.playerBaseHp,
+        playerBaseMaxHp: difficulty.playerBaseHp,
+        enemyBaseHp: difficulty.enemyBaseHp,
+        enemyBaseMaxHp: difficulty.enemyBaseHp,
+        enemyEraIndex: 0,
+        enemySpawnTimer: difficulty.enemySpawnBase,
+        units: [],
+        projectiles: [],
+        stock,
+        manufactureUnlocked,
+        activeEraByType: {
+          warrior: 0,
+          archer: 0
+        },
+        deployCooldowns,
+        logs: [
+          "原始战士和原始射手已开放制造。",
+          "先堆出精英兵，再用 3 个精英进化到下一个时代。"
+        ],
+        statusText: DEFAULT_STATUS,
+        statusTimer: 0
+      };
+    }
+
+    function buildCards() {
+      refs.warriorGrid.innerHTML = "";
+      refs.archerGrid.innerHTML = "";
+      cardDom = {};
+
+      definitions.forEach((unit) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.style.background = `linear-gradient(180deg, ${hexToRgba(unit.eraColor, 0.24)}, rgba(255,255,255,0.03))`;
+        card.innerHTML = `
+          <div class="card-head">
+            <div>
+              <h4>${unit.name}</h4>
+              <p class="era-name">${unit.rankName} · ${unit.eraName}</p>
+            </div>
+            <div>
+              <div class="badge">${unit.role} · ${unit.rankName}</div>
+              <div class="stock" id="stock-${unit.id}">库存 x0</div>
+            </div>
+          </div>
+          <p class="desc">${unit.description}</p>
+          <div class="mini">
+            <span>生命 ${unit.hp}</span>
+            <span>攻击 ${unit.attack}</span>
+            <span>${unit.ranged ? "射程" : "速度"} ${unit.ranged ? unit.range : unit.speed}</span>
+            <span>攻速 ${(1 / unit.cooldown).toFixed(1)}/s</span>
+          </div>
+          <p class="hint" id="hint-${unit.id}"></p>
+          <div class="actions">
+            <button id="make-${unit.id}" class="icon-btn" data-shortcut="${unit.hotkeyMake || ""}" title="制造">${ACTION_ICONS.make}</button>
+            <button id="deploy-${unit.id}" class="icon-btn secondary" data-shortcut="${unit.hotkeyDeploy || ""}" title="出战">${ACTION_ICONS.deploy}</button>
+            <button id="merge-${unit.id}" class="icon-btn secondary" data-shortcut="" title="合成">${ACTION_ICONS.merge}</button>
+          </div>
+        `;
+
+        const grid = unit.type === "warrior" ? refs.warriorGrid : refs.archerGrid;
+        grid.appendChild(card);
+
+        const makeBtn = card.querySelector(`#make-${unit.id}`);
+        const deployBtn = card.querySelector(`#deploy-${unit.id}`);
+        const mergeBtn = card.querySelector(`#merge-${unit.id}`);
+        const stockEl = card.querySelector(`#stock-${unit.id}`);
+        const hintEl = card.querySelector(`#hint-${unit.id}`);
+
+        makeBtn.addEventListener("click", () => manufactureUnit(unit.id));
+        deployBtn.addEventListener("click", () => deployUnit(unit.id));
+        mergeBtn.addEventListener("click", () => mergeUnit(unit.id));
+
+        cardDom[unit.id] = {
+          root: card,
+          makeBtn,
+          deployBtn,
+          mergeBtn,
+          stockEl,
+          hintEl
+        };
+      });
+    }
+
+    function resetGame() {
+      cancelAnimationFrame(animationId);
+      unitSeq = 1;
+      projectileSeq = 1;
+      lastFrame = 0;
+      state = createInitialState();
+      renderLogs();
+      refreshUi();
+      animationId = requestAnimationFrame(gameLoop);
+    }
+
+    function addLog(text) {
+      state.logs.unshift(text);
+      state.logs = state.logs.slice(0, LOG_LIMIT);
+      renderLogs();
+    }
+
+    function renderLogs() {
+      refs.eventLog.innerHTML = "";
+      state.logs.forEach((entry) => {
+        const item = document.createElement("div");
+        item.className = "log-item";
+        item.textContent = entry;
+        refs.eventLog.appendChild(item);
+      });
+    }
+
+    function refreshUi() {
+      refs.resourceStat.textContent = Math.floor(state.resources);
+      refs.incomeStat.textContent = `${state.income.toFixed(1)}/s`;
+      refs.playerBaseStat.textContent = Math.max(0, Math.ceil(state.playerBaseHp));
+      refs.enemyBaseStat.textContent = Math.max(0, Math.ceil(state.enemyBaseHp));
+      refs.fieldStat.textContent = `${state.units.filter((unit) => unit.side === "player").length} / ${MAX_PLAYER_FIELD}`;
+      refs.enemyEraText.textContent = eras[state.enemyEraIndex].name;
+      refs.nextEraText.textContent = getNextEraText();
+      refs.timeText.textContent = formatTime(state.time);
+      refs.statusText.textContent = state.statusText;
+
+      definitions.forEach((unit) => {
+        const dom = cardDom[unit.id];
+        const makeState = getManufactureState(unit);
+        const deployState = getDeployState(unit);
+        const mergeState = getMergeState(unit);
+        const unlocked = isCardVisible(unit);
+
+        dom.root.hidden = !unlocked;
+        if (!unlocked) {
+          return;
+        }
+
+        dom.root.classList.toggle("locked", !unlocked);
+        dom.stockEl.textContent = `库存 x${state.stock[unit.id]}`;
+        applyActionButton(dom.makeBtn, makeState, "make");
+        applyActionButton(dom.deployBtn, deployState, "deploy");
+        applyActionButton(dom.mergeBtn, mergeState, "merge");
+        dom.hintEl.textContent = `说明：${mergeState.reason || deployState.reason || makeState.reason || "可直接操作"}`;
+      });
+    }
+
+    function applyActionButton(button, actionState, actionKey) {
+      button.disabled = !actionState.enabled;
+      button.textContent = ACTION_ICONS[actionKey];
+      button.title = actionState.enabled
+        ? `${actionState.label} - ${actionState.reason}`
+        : actionState.reason || actionState.label;
+      button.setAttribute("aria-label", button.title);
+    }
+
+    function isCardVisible(unit) {
+      const activeEra = state.activeEraByType[unit.type];
+      if (unit.eraIndex !== activeEra) {
+        return false;
+      }
+
+      if (unit.rank === "base") {
+        return Boolean(state.manufactureUnlocked[unit.id]);
+      }
+
+      const baseId = getBaseIdForElite(unit);
+      return Boolean(state.manufactureUnlocked[baseId] || state.stock[unit.id] > 0 || state.stock[baseId] > 0);
+    }
+
+    function getBaseIdForElite(unit) {
+      return unit.id.replace("_elite", "_base");
+    }
+
+    function getManufactureState(unit) {
+      if (unit.rank !== "base") {
+        return { enabled: false, label: "不可制造", reason: "精英兵只能靠合成" };
+      }
+
+      if (!state.manufactureUnlocked[unit.id]) {
+        return { enabled: false, label: "未解锁", reason: unit.unlockRequirement };
+      }
+
+      if (state.resources < unit.makeCost) {
+        return {
+          enabled: false,
+          label: `缺 ${Math.ceil(unit.makeCost - state.resources)} 资`,
+          reason: `制造需要 ${unit.makeCost} 资源`
+        };
+      }
+
+      const hintKey = unit.hotkeyMake ? ` [${unit.hotkeyMake}]` : "";
+      return { enabled: true, label: `制造${hintKey}`, reason: `消耗 ${unit.makeCost} 资源` };
+    }
+
+    function getDeployState(unit) {
+      const fieldCount = state.units.filter((entry) => entry.side === "player").length;
+      const cooldown = Math.max(0, state.deployCooldowns[unit.id]);
+
+      if (!state.running) {
+        return { enabled: false, label: "已结束", reason: "本局已结束" };
+      }
+
+      if (!isCardVisible(unit)) {
+        return { enabled: false, label: "未解锁", reason: unit.unlockRequirement };
+      }
+
+      if (state.stock[unit.id] <= 0) {
+        return { enabled: false, label: "库存不足", reason: "先制造或合成库存" };
+      }
+
+      if (cooldown > 0) {
+        return { enabled: false, label: `冷却 ${cooldown.toFixed(1)}s`, reason: "等待出战冷却" };
+      }
+
+      if (fieldCount >= MAX_PLAYER_FIELD) {
+        return { enabled: false, label: `满编 ${fieldCount}/${MAX_PLAYER_FIELD}`, reason: "场上兵力已满" };
+      }
+
+      const hintKey = unit.hotkeyDeploy ? ` [${unit.hotkeyDeploy}]` : "";
+      return { enabled: true, label: `出战${hintKey}`, reason: "消耗 1 个库存上场" };
+    }
+
+    function getMergeState(unit) {
+      if (!isCardVisible(unit)) {
+        return { enabled: false, label: "未解锁", reason: unit.unlockRequirement };
+      }
+
+      if (state.stock[unit.id] < 3) {
+        return { enabled: false, label: `${state.stock[unit.id]}/3 合成`, reason: "需要 3 个库存" };
+      }
+
+      const target = definitionMap[unit.mergeTargetId];
+      if (!target) {
+        return { enabled: false, label: "终阶", reason: "已经到未来终阶" };
+      }
+
+      if (unit.rank === "base") {
+        return { enabled: true, label: "3 合 1 精英", reason: `合成 ${target.name}` };
+      }
+
+      return { enabled: true, label: "3 合 1 下一时代", reason: `进化并解锁 ${target.name}` };
+    }
+
+    function manufactureUnit(unitId) {
+      const unit = definitionMap[unitId];
+      const stateInfo = getManufactureState(unit);
+      if (!stateInfo.enabled) {
+        setStatus(`${unit.name}：${stateInfo.reason}`, 1.4);
+        refreshUi();
+        return;
+      }
+
+      state.resources -= unit.makeCost;
+      state.stock[unitId] += 1;
+      setStatus(`已制造：${unit.name}`, 1.4);
+      addLog(`制造完成：${unit.name} +1。`);
+      refreshUi();
+    }
+
+    function deployUnit(unitId) {
+      const unit = definitionMap[unitId];
+      const stateInfo = getDeployState(unit);
+      if (!stateInfo.enabled) {
+        setStatus(`${unit.name}：${stateInfo.reason}`, 1.4);
+        refreshUi();
+        return;
+      }
+
+      state.stock[unitId] -= 1;
+      state.deployCooldowns[unitId] = unit.deployCooldown;
+      state.units.push(createBattleUnit(unit, "player"));
+      setStatus(`已出战：${unit.name}`, 1.2);
+      addLog(`部队出战：${unit.name} 进入战场。`);
+      refreshUi();
+    }
+
+    function mergeUnit(unitId) {
+      const unit = definitionMap[unitId];
+      const stateInfo = getMergeState(unit);
+      if (!stateInfo.enabled) {
+        setStatus(`${unit.name}：${stateInfo.reason}`, 1.5);
+        refreshUi();
+        return;
+      }
+
+      const target = definitionMap[unit.mergeTargetId];
+      state.stock[unitId] -= 3;
+      state.stock[target.id] += 1;
+
+      if (target.rank === "base") {
+        const newlyUnlocked = !state.manufactureUnlocked[target.id];
+        const recycleGain = advanceLine(target.type, target.id);
+        setStatus(`已进化到 ${target.name}`, 1.8);
+        addLog(`时代进化：3 个 ${unit.name} -> ${target.name}。`);
+        if (newlyUnlocked) {
+          addLog(`制造解锁：${target.name} 现在可以直接制造。`);
+        }
+        if (recycleGain > 0) {
+          addLog(`旧时代回收：${target.typeName}线回收 ${recycleGain} 资源。`);
+        }
+      } else {
+        setStatus(`已合成：${target.name}`, 1.6);
+        addLog(`精英合成：3 个 ${unit.name} -> ${target.name}。`);
+      }
+
+      refreshUi();
+    }
+
+    function advanceLine(type, baseId) {
+      const target = definitionMap[baseId];
+      let recycleGain = 0;
+
+      definitions.forEach((unit) => {
+        if (unit.type !== type) {
+          return;
+        }
+
+        if (unit.rank === "base") {
+          state.manufactureUnlocked[unit.id] = unit.id === baseId;
+        }
+
+        if (unit.eraIndex < target.eraIndex) {
+          recycleGain += recycleUnitStock(unit);
+        }
+      });
+
+      state.activeEraByType[type] = target.eraIndex;
+      if (recycleGain > 0) {
+        state.resources += recycleGain;
+      }
+
+      return recycleGain;
+    }
+
+    function recycleUnitStock(unit) {
+      const count = state.stock[unit.id];
+      if (!count) {
+        return 0;
+      }
+
+      const recycleValue = Math.max(6, Math.round((unit.makeCost || unit.reward) * (unit.rank === "elite" ? 0.28 : 0.34)));
+      state.stock[unit.id] = 0;
+      return recycleValue * count;
+    }
+
+    function createBattleUnit(unit, side) {
+      const laneOffset = (((unitSeq + (side === "player" ? 1 : 2)) % 3) - 1) * 18;
+      return {
+        uid: unitSeq++,
+        id: unit.id,
+        side,
+        type: unit.type,
+        rank: unit.rank,
+        eraIndex: unit.eraIndex,
+        name: unit.name,
+        color: unit.eraColor,
+        x: side === "player" ? BASE_X_PLAYER + 48 : BASE_X_ENEMY - 48,
+        y: 298 + laneOffset,
+        hp: unit.hp,
+        maxHp: unit.hp,
+        attack: unit.attack,
+        speed: unit.speed,
+        range: unit.range,
+        cooldown: unit.cooldown,
+        attackTimer: 0.15 + Math.random() * 0.15,
+        size: unit.size,
+        ranged: unit.ranged,
+        projectileSpeed: unit.projectileSpeed,
+        reward: unit.reward
+      };
+    }
+
+    function enemyPool() {
+      const difficulty = getDifficulty();
+      const pool = [];
+      const availableEra = state.enemyEraIndex;
+      const previousEra = Math.max(0, availableEra - 1);
+
+      unitTypes.forEach((typeConfig) => {
+        const baseCurrent = definitionMap[`${typeConfig.key}_${availableEra + 1}_base`];
+        pool.push(baseCurrent);
+
+        if (state.time > difficulty.enemyEliteDelay + availableEra * 9) {
+          pool.push(definitionMap[`${typeConfig.key}_${availableEra + 1}_elite`]);
+        }
+
+        if (availableEra > 0) {
+          pool.push(definitionMap[`${typeConfig.key}_${previousEra + 1}_base`]);
+        }
+      });
+
+      return pool.filter(Boolean);
+    }
+
+    function spawnEnemy() {
+      const difficulty = getDifficulty();
+      const enemyCount = state.units.filter((unit) => unit.side === "enemy").length;
+      if (enemyCount >= difficulty.enemyFieldCap) {
+        return;
+      }
+
+      const pool = enemyPool();
+      const choice = pool[Math.floor(Math.random() * pool.length)];
+      if (!choice) {
+        return;
+      }
+
+      state.units.push(createBattleUnit(choice, "enemy"));
+    }
+
+    function gameLoop(timestamp) {
+      if (!lastFrame) {
+        lastFrame = timestamp;
+      }
+
+      const dt = Math.min(0.033, (timestamp - lastFrame) / 1000);
+      lastFrame = timestamp;
+
+      update(dt);
+      draw();
+
+      if (state.running) {
+        animationId = requestAnimationFrame(gameLoop);
+      } else {
+        refreshUi();
+      }
+    }
+
+    function update(dt) {
+      if (!state.running) {
+        return;
+      }
+
+      const difficulty = getDifficulty();
+      state.time += dt;
+      state.resources += state.income * dt;
+      state.income = difficulty.baseIncome + getUnlockedBaseCount() * difficulty.unlockIncomeBonus;
+      state.statusTimer = Math.max(0, state.statusTimer - dt);
+      if (state.statusTimer <= 0) {
+        state.statusText = DEFAULT_STATUS;
+      }
+
+      state.enemyEraIndex = Math.min(eras.length - 1, Math.floor(state.time / difficulty.enemyEraTime));
+
+      Object.keys(state.deployCooldowns).forEach((key) => {
+        state.deployCooldowns[key] = Math.max(0, state.deployCooldowns[key] - dt);
+      });
+
+      state.enemySpawnTimer -= dt;
+      if (state.enemySpawnTimer <= 0) {
+        spawnEnemy();
+        const interval = Math.max(
+          difficulty.enemySpawnMin,
+          difficulty.enemySpawnBase - state.enemyEraIndex * difficulty.enemySpawnEraPenalty - state.time / difficulty.enemySpawnTimePenalty
+        );
+        state.enemySpawnTimer = interval + Math.random() * 0.35;
+      }
+
+      updateUnits(dt);
+      updateProjectiles(dt);
+      cleanupEntities();
+      checkOutcome();
+
+      if (Math.floor(state.time * 10) % 2 === 0) {
+        refreshUi();
+      }
+    }
+
+    function updateUnits(dt) {
+      state.units.forEach((unit) => {
+        if (unit.hp <= 0) {
+          return;
+        }
+
+        unit.attackTimer = Math.max(0, unit.attackTimer - dt);
+
+        const direction = unit.side === "player" ? 1 : -1;
+        const enemies = state.units.filter((other) => other.side !== unit.side && other.hp > 0);
+        const target = findTarget(unit, enemies);
+
+        if (target) {
+          attackTarget(unit, target);
+          return;
+        }
+
+        const baseX = unit.side === "player" ? BASE_X_ENEMY - 38 : BASE_X_PLAYER + 38;
+        const baseDistance = Math.abs(baseX - unit.x);
+        if (baseDistance <= unit.range + unit.size + 26) {
+          attackBase(unit);
+          return;
+        }
+
+        if (!findAllyBlocker(unit)) {
+          unit.x += direction * unit.speed * dt;
+        }
+
+        unit.x = clamp(unit.x, BASE_X_PLAYER + 28, BASE_X_ENEMY - 28);
+      });
+    }
+
+    function updateProjectiles(dt) {
+      state.projectiles.forEach((projectile) => {
+        const targetUnit = state.units.find((unit) => unit.uid === projectile.targetUid && unit.hp > 0);
+        if (targetUnit) {
+          projectile.targetX = targetUnit.x;
+          projectile.targetY = targetUnit.y - targetUnit.size * 0.15;
+        }
+
+        const dx = projectile.targetX - projectile.x;
+        const dy = projectile.targetY - projectile.y;
+        const distance = Math.hypot(dx, dy);
+
+        if (distance <= 0.0001) {
+          projectile.expired = true;
+          return;
+        }
+
+        if (distance < projectile.speed * dt + 4) {
+          if (targetUnit) {
+            targetUnit.hp -= projectile.damage;
+          } else if (projectile.targetBase === "enemy") {
+            state.enemyBaseHp -= projectile.damage;
+          } else if (projectile.targetBase === "player") {
+            state.playerBaseHp -= projectile.damage;
+          }
+          projectile.expired = true;
+          return;
+        }
+
+        projectile.x += (dx / distance) * projectile.speed * dt;
+        projectile.y += (dy / distance) * projectile.speed * dt;
+      });
+    }
+
+    function cleanupEntities() {
+      const deadUnits = state.units.filter((unit) => unit.hp <= 0);
+
+      deadUnits.forEach((unit) => {
+        if (unit.side === "enemy") {
+          const reward = Math.round(unit.reward * getDifficulty().rewardMultiplier);
+          state.resources += reward;
+          addLog(`击杀奖励：${unit.name} 被消灭，获得 ${reward} 资源。`);
+          setStatus(`获得 ${reward} 资源`, 1.1);
+        }
+      });
+
+      state.units = state.units.filter((unit) => unit.hp > 0);
+      state.projectiles = state.projectiles.filter((projectile) => !projectile.expired);
+    }
+
+    function checkOutcome() {
+      if (state.playerBaseHp <= 0 && state.enemyBaseHp <= 0 && state.running) {
+        state.running = false;
+        state.winner = "draw";
+        state.statusText = "双方基地同时倒下，平局。";
+        addLog("平局：双方基地同时被摧毁。");
+      } else if (state.playerBaseHp <= 0 && state.running) {
+        state.running = false;
+        state.winner = "enemy";
+        state.statusText = "你的基地被攻破。";
+        addLog("战败：敌军摧毁了你的基地。");
+      } else if (state.enemyBaseHp <= 0 && state.running) {
+        state.running = false;
+        state.winner = "player";
+        state.statusText = "敌方基地被你摧毁。";
+        addLog("胜利：你完成了从原始到未来的推进。");
+      }
+    }
+
+    function findTarget(unit, enemies) {
+      const direction = unit.side === "player" ? 1 : -1;
+      let best = null;
+      let bestDistance = Number.POSITIVE_INFINITY;
+
+      enemies.forEach((enemy) => {
+        const forwardDistance = (enemy.x - unit.x) * direction;
+        if (forwardDistance < -enemy.size * 0.3) {
+          return;
+        }
+
+        const distance = Math.abs(enemy.x - unit.x);
+        const hitRange = unit.range + unit.size + enemy.size * 0.45;
+        if (distance <= hitRange && distance < bestDistance) {
+          best = enemy;
+          bestDistance = distance;
+        }
+      });
+
+      return best;
+    }
+
+    function findAllyBlocker(unit) {
+      const direction = unit.side === "player" ? 1 : -1;
+      return state.units.some((ally) => {
+        if (ally.uid === unit.uid || ally.side !== unit.side || ally.hp <= 0) {
+          return false;
+        }
+        const gap = (ally.x - unit.x) * direction;
+        return gap > 0 && gap < unit.size + 18;
+      });
+    }
+
+    function attackTarget(unit, target) {
+      if (unit.attackTimer > 0) {
+        return;
+      }
+
+      unit.attackTimer = unit.cooldown;
+      if (unit.ranged) {
+        state.projectiles.push({
+          uid: projectileSeq++,
+          x: unit.x + (unit.side === "player" ? unit.size : -unit.size),
+          y: unit.y - unit.size * 0.3,
+          targetX: target.x,
+          targetY: target.y - target.size * 0.15,
+          targetUid: target.uid,
+          targetBase: null,
+          speed: unit.projectileSpeed,
+          damage: unit.attack,
+          color: unit.color
+        });
+      } else {
+        target.hp -= unit.attack;
+      }
+    }
+
+    function attackBase(unit) {
+      if (unit.attackTimer > 0) {
+        return;
+      }
+
+      unit.attackTimer = unit.cooldown;
+      if (unit.ranged) {
+        state.projectiles.push({
+          uid: projectileSeq++,
+          x: unit.x + (unit.side === "player" ? unit.size : -unit.size),
+          y: unit.y - unit.size * 0.3,
+          targetX: unit.side === "player" ? BASE_X_ENEMY - 28 : BASE_X_PLAYER + 28,
+          targetY: GROUND_Y - 92,
+          targetUid: null,
+          targetBase: unit.side === "player" ? "enemy" : "player",
+          speed: unit.projectileSpeed,
+          damage: unit.attack,
+          color: unit.color
+        });
+        return;
+      }
+
+      if (unit.side === "player") {
+        state.enemyBaseHp -= unit.attack;
+      } else {
+        state.playerBaseHp -= unit.attack;
+      }
+    }
+
+    function getUnlockedBaseCount() {
+      return 2 + state.activeEraByType.warrior + state.activeEraByType.archer;
+    }
+
+    function getNextEraText() {
+      const difficulty = getDifficulty();
+      if (state.enemyEraIndex >= eras.length - 1) {
+        return "已到未来";
+      }
+
+      const remain = Math.max(0, difficulty.enemyEraTime - (state.time % difficulty.enemyEraTime));
+      return `${Math.ceil(remain)}s`;
+    }
+
+    function getDifficulty() {
+      return DIFFICULTIES[currentDifficulty] || DIFFICULTIES.story;
+    }
+
+    function setStatus(message, duration) {
+      state.statusText = message;
+      state.statusTimer = duration;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawBackdrop();
+      drawBases();
+      drawUnits();
+      drawProjectiles();
+      drawOverlay();
+    }
+
+    function drawBackdrop() {
+      const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+      sky.addColorStop(0, "#1a3f54");
+      sky.addColorStop(0.58, "#245043");
+      sky.addColorStop(1, "#304126");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, canvas.width, GROUND_Y);
+
+      const ground = ctx.createLinearGradient(0, GROUND_Y - 12, 0, canvas.height);
+      ground.addColorStop(0, "#445b2c");
+      ground.addColorStop(1, "#1a2615");
+      ctx.fillStyle = ground;
+      ctx.fillRect(0, GROUND_Y - 12, canvas.width, canvas.height - GROUND_Y + 12);
+
+      ctx.strokeStyle = "rgba(255,255,255,0.05)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 120) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, GROUND_Y);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "rgba(255,255,255,0.13)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, GROUND_Y);
+      ctx.lineTo(canvas.width, GROUND_Y);
+      ctx.stroke();
+    }
+
+    function drawBases() {
+      drawBase(
+        BASE_X_PLAYER - 44,
+        GROUND_Y - 118,
+        88,
+        118,
+        "#7ae7b3",
+        state.playerBaseHp / state.playerBaseMaxHp,
+        "玩家基地"
+      );
+      drawBase(
+        BASE_X_ENEMY - 44,
+        GROUND_Y - 118,
+        88,
+        118,
+        "#ff8a72",
+        state.enemyBaseHp / state.enemyBaseMaxHp,
+        "敌方基地"
+      );
+    }
+
+    function drawBase(x, y, width, height, color, ratio, label) {
+      ctx.fillStyle = "rgba(8,14,18,0.56)";
+      ctx.fillRect(x, y, width, height);
+      ctx.fillStyle = color;
+      ctx.fillRect(x + 10, y + 12, width - 20, height - 24);
+      ctx.fillStyle = "rgba(255,255,255,0.15)";
+      ctx.fillRect(x + 17, y + 22, width - 34, height - 44);
+
+      ctx.fillStyle = "rgba(7,12,16,0.88)";
+      ctx.fillRect(x + 8, y - 18, width - 16, 8);
+      ctx.fillStyle = color;
+      ctx.fillRect(x + 8, y - 18, (width - 16) * clamp(ratio, 0, 1), 8);
+
+      ctx.fillStyle = "#f5fff9";
+      ctx.textAlign = "center";
+      ctx.font = "12px Segoe UI";
+      ctx.fillText(label, x + width / 2, y - 26);
+    }
+
+    function drawUnits() {
+      state.units.slice().sort((a, b) => a.y - b.y).forEach((unit) => {
+        ctx.save();
+        const bob = Math.sin(state.time * 5.2 + unit.uid * 0.7) * 1.6;
+        ctx.translate(unit.x, unit.y + bob);
+        drawGirlUnit(unit);
+
+        const hpWidth = unit.size * 2;
+        ctx.fillStyle = "rgba(0,0,0,0.34)";
+        ctx.fillRect(-hpWidth / 2, -unit.size - 20, hpWidth, 5);
+        ctx.fillStyle = unit.side === "player" ? "#8ff5c3" : "#ffa286";
+        ctx.fillRect(-hpWidth / 2, -unit.size - 20, hpWidth * clamp(unit.hp / unit.maxHp, 0, 1), 5);
+
+        ctx.restore();
+      });
+    }
+
+    function drawGirlUnit(unit) {
+      const size = unit.size;
+      const facing = unit.side === "player" ? 1 : -1;
+      const palette = getUnitPalette(unit);
+
+      ctx.save();
+      ctx.scale(facing, 1);
+
+      ctx.fillStyle = "rgba(0,0,0,0.16)";
+      ctx.beginPath();
+      ctx.ellipse(0, size * 0.86, size * 0.82, size * 0.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = palette.boots;
+      ctx.lineWidth = Math.max(2, size * 0.14);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.18, size * 0.18);
+      ctx.lineTo(-size * 0.2, size * 0.68);
+      ctx.moveTo(size * 0.16, size * 0.18);
+      ctx.lineTo(size * 0.16, size * 0.68);
+      ctx.stroke();
+
+      ctx.fillStyle = palette.skin;
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.38, -size * 0.18);
+      ctx.lineTo(-size * 0.5, size * 0.1);
+      ctx.lineTo(-size * 0.3, size * 0.12);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(size * 0.34, -size * 0.2);
+      ctx.lineTo(size * 0.52, size * 0.08);
+      ctx.lineTo(size * 0.28, size * 0.12);
+      ctx.closePath();
+      ctx.fill();
+
+      if (unit.type === "warrior") {
+        drawWarriorOutfit(unit, size, palette);
+      } else {
+        drawArcherOutfit(unit, size, palette);
+      }
+
+      ctx.fillStyle = palette.hair;
+      ctx.beginPath();
+      ctx.ellipse(-size * 0.05, -size * 0.78, size * 0.6, size * 0.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (unit.type === "warrior") {
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.5, -size * 0.72);
+        ctx.lineTo(-size * 0.74, -size * 0.28);
+        ctx.lineTo(-size * 0.42, -size * 0.16);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.38, -size * 0.5);
+        ctx.lineTo(-size * 0.78, -size * 0.12);
+        ctx.lineTo(-size * 0.4, 0);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.fillStyle = palette.skin;
+      ctx.beginPath();
+      ctx.arc(0, -size * 0.88, size * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = palette.hair;
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.42, -size * 0.98);
+      ctx.quadraticCurveTo(-size * 0.04, -size * 1.34, size * 0.38, -size * 1.02);
+      ctx.lineTo(size * 0.32, -size * 0.76);
+      ctx.quadraticCurveTo(0, -size * 0.94, -size * 0.34, -size * 0.78);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#2b2e43";
+      ctx.beginPath();
+      ctx.arc(-size * 0.12, -size * 0.9, size * 0.04, 0, Math.PI * 2);
+      ctx.arc(size * 0.1, -size * 0.9, size * 0.04, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#d86c84";
+      ctx.lineWidth = Math.max(1, size * 0.05);
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.08, -size * 0.76);
+      ctx.quadraticCurveTo(0, -size * 0.7, size * 0.08, -size * 0.76);
+      ctx.stroke();
+
+      if (unit.rank === "elite") {
+        ctx.fillStyle = "#ffe79d";
+        ctx.beginPath();
+        ctx.moveTo(0, -size * 1.48);
+        ctx.lineTo(size * 0.09, -size * 1.24);
+        ctx.lineTo(size * 0.34, -size * 1.22);
+        ctx.lineTo(size * 0.14, -size * 1.08);
+        ctx.lineTo(size * 0.2, -size * 0.84);
+        ctx.lineTo(0, -size * 0.96);
+        ctx.lineTo(-size * 0.2, -size * 0.84);
+        ctx.lineTo(-size * 0.14, -size * 1.08);
+        ctx.lineTo(-size * 0.34, -size * 1.22);
+        ctx.lineTo(-size * 0.09, -size * 1.24);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawWarriorOutfit(unit, size, palette) {
+      const era = unit.eraIndex;
+
+      ctx.fillStyle = palette.outfitDark;
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.4, -size * 0.42);
+      ctx.lineTo(size * 0.42, -size * 0.42);
+      ctx.lineTo(size * 0.26, size * 0.2);
+      ctx.lineTo(-size * 0.28, size * 0.2);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = palette.outfitMain;
+      ctx.fillRect(-size * 0.22, -size * 0.5, size * 0.44, size * 0.42);
+
+      ctx.fillStyle = palette.trim;
+      ctx.fillRect(-size * 0.08, -size * 0.48, size * 0.16, size * 0.4);
+      ctx.fillRect(-size * 0.34, -size * 0.34, size * 0.12, size * 0.1);
+      ctx.fillRect(size * 0.22, -size * 0.34, size * 0.12, size * 0.1);
+
+      ctx.fillStyle = palette.outfitDark;
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.28, size * 0.2);
+      ctx.lineTo(0, size * 0.54);
+      ctx.lineTo(size * 0.28, size * 0.2);
+      ctx.closePath();
+      ctx.fill();
+
+      if (era === 0) {
+        ctx.fillStyle = palette.accent;
+        ctx.fillRect(-size * 0.22, -size * 0.52, size * 0.44, size * 0.08);
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.28, size * 0.2);
+        ctx.lineTo(-size * 0.12, size * 0.58);
+        ctx.lineTo(0, size * 0.18);
+        ctx.lineTo(size * 0.12, size * 0.58);
+        ctx.lineTo(size * 0.28, size * 0.2);
+        ctx.closePath();
+        ctx.fill();
+      } else if (era === 1) {
+        ctx.fillStyle = palette.accent;
+        ctx.fillRect(-size * 0.24, -size * 0.24, size * 0.48, size * 0.18);
+        ctx.strokeStyle = palette.highlight;
+        ctx.lineWidth = Math.max(1.4, size * 0.05);
+        ctx.strokeRect(-size * 0.2, -size * 0.22, size * 0.4, size * 0.14);
+      } else if (era === 2) {
+        ctx.fillStyle = palette.accent;
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.34, -size * 0.42);
+        ctx.lineTo(-size * 0.58, size * 0.18);
+        ctx.lineTo(-size * 0.18, -size * 0.06);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(size * 0.32, -size * 0.42);
+        ctx.lineTo(size * 0.52, size * 0.08);
+        ctx.lineTo(size * 0.18, -size * 0.06);
+        ctx.closePath();
+        ctx.fill();
+      } else if (era === 3) {
+        ctx.fillStyle = palette.accent;
+        ctx.fillRect(-size * 0.32, -size * 0.5, size * 0.64, size * 0.1);
+        ctx.fillRect(-size * 0.12, -size * 0.1, size * 0.24, size * 0.42);
+        ctx.strokeStyle = palette.highlight;
+        ctx.lineWidth = Math.max(1.3, size * 0.05);
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.2, -size * 0.42);
+        ctx.lineTo(size * 0.2, -size * 0.42);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = palette.accent;
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.28, -size * 0.5);
+        ctx.lineTo(size * 0.28, -size * 0.5);
+        ctx.lineTo(size * 0.38, -size * 0.16);
+        ctx.lineTo(0, size * 0.02);
+        ctx.lineTo(-size * 0.38, -size * 0.16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = palette.highlight;
+        ctx.lineWidth = Math.max(1.4, size * 0.05);
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.22, -size * 0.18);
+        ctx.lineTo(size * 0.22, -size * 0.18);
+        ctx.moveTo(-size * 0.14, 0);
+        ctx.lineTo(size * 0.14, 0);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = palette.trim;
+      if (era <= 1) {
+        ctx.beginPath();
+        ctx.ellipse(-size * 0.54, 0, size * 0.2, size * 0.28, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (era === 2) {
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.62, -size * 0.26);
+        ctx.lineTo(-size * 0.72, 0);
+        ctx.lineTo(-size * 0.58, size * 0.22);
+        ctx.lineTo(-size * 0.42, 0);
+        ctx.closePath();
+        ctx.fill();
+      } else if (era === 3) {
+        ctx.fillRect(-size * 0.68, -size * 0.12, size * 0.24, size * 0.28);
+      } else {
+        ctx.beginPath();
+        ctx.arc(-size * 0.56, 0, size * 0.18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = palette.highlight;
+        ctx.lineWidth = Math.max(1.4, size * 0.05);
+        ctx.beginPath();
+        ctx.arc(-size * 0.56, 0, size * 0.28, -Math.PI / 3, Math.PI / 3);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "#d9eef5";
+      ctx.lineWidth = Math.max(2, size * 0.08);
+      ctx.beginPath();
+      ctx.moveTo(size * 0.18, -size * 0.16);
+      ctx.lineTo(size * 0.66, era >= 3 ? -size * 0.9 : -size * 0.7);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(size * 0.48, -size * (era >= 4 ? 0.62 : 0.5));
+      ctx.lineTo(size * 0.78, era >= 4 ? -size * 0.48 : -size * 0.76);
+      ctx.stroke();
+      ctx.strokeStyle = "#b79b54";
+      ctx.lineWidth = Math.max(1.5, size * 0.05);
+      ctx.beginPath();
+      ctx.moveTo(size * 0.45, -size * 0.42);
+      ctx.lineTo(size * 0.62, -size * 0.25);
+      ctx.stroke();
+    }
+
+    function drawArcherOutfit(unit, size, palette) {
+      const era = unit.eraIndex;
+
+      ctx.fillStyle = palette.outfitDark;
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.36, -size * 0.44);
+      ctx.lineTo(size * 0.34, -size * 0.44);
+      ctx.lineTo(size * 0.48, -size * 0.08);
+      ctx.lineTo(-size * 0.24, -size * 0.02);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = palette.outfitMain;
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.28, -size * 0.48);
+      ctx.lineTo(size * 0.2, -size * 0.48);
+      ctx.lineTo(size * 0.34, size * 0.26);
+      ctx.lineTo(-size * 0.34, size * 0.26);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = palette.trim;
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.3, -size * 0.08);
+      ctx.lineTo(0, size * 0.56);
+      ctx.lineTo(size * 0.3, -size * 0.08);
+      ctx.closePath();
+      ctx.fill();
+
+      if (era === 0) {
+        ctx.fillStyle = palette.accent;
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.34, -size * 0.42);
+        ctx.lineTo(-size * 0.58, size * 0.02);
+        ctx.lineTo(-size * 0.18, -size * 0.06);
+        ctx.closePath();
+        ctx.fill();
+      } else if (era === 1) {
+        ctx.fillStyle = palette.accent;
+        ctx.fillRect(-size * 0.18, -size * 0.46, size * 0.36, size * 0.12);
+        ctx.fillRect(-size * 0.26, -size * 0.18, size * 0.1, size * 0.28);
+      } else if (era === 2) {
+        ctx.fillStyle = palette.accent;
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.34, -size * 0.42);
+        ctx.lineTo(-size * 0.62, size * 0.26);
+        ctx.lineTo(-size * 0.22, size * 0.02);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(size * 0.16, -size * 0.46);
+        ctx.lineTo(size * 0.44, size * 0.12);
+        ctx.lineTo(size * 0.16, 0);
+        ctx.closePath();
+        ctx.fill();
+      } else if (era === 3) {
+        ctx.fillStyle = palette.accent;
+        ctx.fillRect(-size * 0.3, -size * 0.48, size * 0.58, size * 0.14);
+        ctx.fillRect(-size * 0.08, -size * 0.32, size * 0.16, size * 0.54);
+        ctx.strokeStyle = palette.highlight;
+        ctx.lineWidth = Math.max(1.3, size * 0.05);
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.26, -size * 0.12);
+        ctx.lineTo(size * 0.26, -size * 0.12);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = palette.accent;
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.32, -size * 0.48);
+        ctx.lineTo(size * 0.24, -size * 0.48);
+        ctx.lineTo(size * 0.38, size * 0.14);
+        ctx.lineTo(0, size * 0.28);
+        ctx.lineTo(-size * 0.3, 0.1 * size);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = palette.highlight;
+        ctx.lineWidth = Math.max(1.4, size * 0.05);
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.18, -size * 0.16);
+        ctx.lineTo(size * 0.18, -size * 0.16);
+        ctx.moveTo(-size * 0.1, 0);
+        ctx.lineTo(size * 0.1, 0);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = palette.outfitDark;
+      ctx.beginPath();
+      ctx.arc(size * 0.1, -size * 0.2, size * 0.12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = era >= 4 ? palette.highlight : "#f4deb2";
+      ctx.lineWidth = Math.max(2, size * 0.08);
+      if (era <= 2) {
+        ctx.beginPath();
+        ctx.arc(size * 0.56, -size * 0.08, size * 0.24, -Math.PI / 2.1, Math.PI / 2.1);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(size * 0.56, -size * 0.32);
+        ctx.lineTo(size * 0.56, size * 0.16);
+        ctx.stroke();
+      } else if (era === 3) {
+        ctx.beginPath();
+        ctx.moveTo(size * 0.2, -size * 0.18);
+        ctx.lineTo(size * 0.7, -size * 0.36);
+        ctx.lineTo(size * 0.78, -size * 0.22);
+        ctx.lineTo(size * 0.26, -size * 0.04);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(size * 0.52, -size * 0.08, size * 0.26, -Math.PI / 1.9, Math.PI / 1.9);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(size * 0.52, -size * 0.34);
+        ctx.lineTo(size * 0.52, size * 0.18);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = palette.trim;
+      ctx.lineWidth = Math.max(1.5, size * 0.05);
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.26, -size * 0.4);
+      ctx.lineTo(-size * 0.4, -size * 0.08);
+      ctx.lineTo(-size * 0.2, 0);
+      ctx.stroke();
+    }
+
+    function getUnitPalette(unit) {
+      const eraLooks = [
+        { main: "#8f6b46", dark: "#4d3521", trim: "#e9d39c", accent: "#7fbe72", hair: "#6a3c21", highlight: "#fff0bd" },
+        { main: "#b88643", dark: "#59442d", trim: "#f6e0a2", accent: "#7c98b8", hair: "#7d4f2f", highlight: "#fff0bf" },
+        { main: "#5f86c7", dark: "#2b456d", trim: "#eef3ff", accent: "#b33656", hair: "#d3a57b", highlight: "#f2f7ff" },
+        { main: "#a84f52", dark: "#2f3b55", trim: "#d4dbe8", accent: "#526a88", hair: "#4d3a35", highlight: "#f3f6ff" },
+        { main: "#7d67da", dark: "#20365f", trim: "#8bf0ff", accent: "#f067c9", hair: "#efe4dc", highlight: "#c6fbff" }
+      ];
+      const baseLook = eraLooks[unit.eraIndex] || eraLooks[0];
+      const tintTarget = unit.side === "player" ? unit.color : mixColor(unit.color, "#ff7c63", 0.45);
+      const outfitMain = mixColor(baseLook.main, tintTarget, 0.34);
+      const outfitDark = mixColor(baseLook.dark, tintTarget, 0.18);
+      const trim = unit.rank === "elite" ? "#ffe6a3" : baseLook.trim;
+      const accent = mixColor(baseLook.accent, tintTarget, 0.15);
+      const hair = unit.type === "warrior"
+        ? mixColor(baseLook.hair, "#6b3a22", 0.24)
+        : mixColor(baseLook.hair, "#f3d29e", 0.18);
+
+      return {
+        skin: "#f7d7c1",
+        hair,
+        outfitMain,
+        outfitDark,
+        trim,
+        accent,
+        highlight: baseLook.highlight,
+        boots: mixColor(outfitDark, "#1e1d2f", 0.3)
+      };
+    }
+
+    function drawProjectiles() {
+      state.projectiles.forEach((projectile) => {
+        ctx.fillStyle = projectile.color;
+        ctx.beginPath();
+        ctx.arc(projectile.x, projectile.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function drawOverlay() {
+      ctx.fillStyle = "#eefcf5";
+      ctx.font = "bold 15px Segoe UI";
+      ctx.textAlign = "left";
+      ctx.fillText(`资源 ${Math.floor(state.resources)}`, 18, 24);
+      ctx.textAlign = "right";
+      ctx.fillText(`敌军时代 ${eras[state.enemyEraIndex].name}`, canvas.width - 18, 24);
+
+      if (!state.running) {
+        ctx.fillStyle = "rgba(2, 7, 10, 0.72)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = state.winner === "player" ? "#9ef8c7" : state.winner === "draw" ? "#ffd27c" : "#ff9c7f";
+        ctx.font = "bold 40px Segoe UI";
+        ctx.fillText(
+          state.winner === "player" ? "胜利" : state.winner === "draw" ? "平局" : "战败",
+          canvas.width / 2,
+          canvas.height / 2 - 10
+        );
+
+        ctx.fillStyle = "#f6fffb";
+        ctx.font = "18px Segoe UI";
+        ctx.fillText("点击“重新开始”再来一局", canvas.width / 2, canvas.height / 2 + 28);
+      }
+    }
+
+    function formatTime(totalSeconds) {
+      const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+      const seconds = String(Math.floor(totalSeconds % 60)).padStart(2, "0");
+      return `${minutes}:${seconds}`;
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function hexToRgb(hex) {
+      const raw = hex.replace("#", "");
+      const value = Number.parseInt(raw, 16);
+      return {
+        r: (value >> 16) & 255,
+        g: (value >> 8) & 255,
+        b: value & 255
+      };
+    }
+
+    function hexToRgba(hex, alpha) {
+      const { r, g, b } = hexToRgb(hex);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function mixColor(colorA, colorB, weight) {
+      const a = hexToRgb(colorA);
+      const b = hexToRgb(colorB);
+      const mix = (left, right) => Math.round(left * (1 - weight) + right * weight);
+      return `rgb(${mix(a.r, b.r)}, ${mix(a.g, b.g)}, ${mix(a.b, b.b)})`;
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.repeat) {
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+      if (key === "1") {
+        manufactureUnit("warrior_1_base");
+      } else if (key === "2") {
+        manufactureUnit("archer_1_base");
+      } else if (key === "q") {
+        deployUnit("warrior_1_base");
+      } else if (key === "w") {
+        deployUnit("archer_1_base");
+      }
+    });
+
+    refs.restartBtn.addEventListener("click", resetGame);
+    refs.difficultySelect.addEventListener("change", () => {
+      currentDifficulty = refs.difficultySelect.value;
+      resetGame();
+      setStatus(`难度已切换到${getDifficulty().label}`, 1.8);
+      refreshUi();
+    });
+
+    buildCards();
+    renderLogs();
+    refreshUi();
+    animationId = requestAnimationFrame(gameLoop);
+  </script>
+</body>
+</html>
